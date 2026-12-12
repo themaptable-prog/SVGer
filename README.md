@@ -1,7 +1,31 @@
-# SVGer 3.0.1
+# SVGer 3.0.2
 
 A rebuilt, browser-local SVG workspace. The ready-to-use editor is a **single offline HTML file**. Development source, geometry tests and document regression tests are included separately.
 
+
+
+## Changes in v3.0.2
+
+### Transform followed by Move
+
+Movement composes with the existing transform instead of using an identity fallback when a matrix cannot be measured. Preview matrices are copied through their numeric components, avoiding constructor differences between DOM/SVG implementations. Non-finite or unavailable matrix measurements stop the operation and leave the document unchanged. CSS transforms/classes are synchronised during dragging, including explicit transform priority.
+
+Regression cases include a single path containing four subpaths, four separately selected paths, transformed parent groups, resize/rotate followed by repeated movement, inline CSS transforms, and movement failure without source changes. Original `d` data is retained during whole-object transforms.
+
+### Linked Code tab
+
+The inspector's **Code** tab is now a non-modal, read-only SVG navigator beside the canvas. View → Linked SVG code and Ctrl/Cmd Shift E open it too.
+
+- Click an opening/closing element tag to select that exact element.
+- Click a command within a path's `d` value to select its segment and endpoint. The segment is highlighted on the canvas. A closepath command highlights the closing segment and its seam anchors.
+- Shift-click commands (or use Multi-select) to select several nodes through the code view.
+- Canvas object/node selection highlights the matching code and scrolls it into view. Follow selection can be turned off; highlighting remains active.
+- The code mirrors committed changes automatically. Refresh rebuilds the view. Line wrapping and horizontal scrolling are available.
+- Reveal on canvas fits the selection. Selecting off-screen content through code also recentres the canvas without changing its zoom.
+- Hidden or non-rendered elements stay hidden/non-rendered when selected through code; selection does not change visibility or execute source content.
+- **Edit full source** / Ctrl/Cmd E opens the existing source-draft editor. Apply is still an explicit undoable operation. Copy SVG copies canonical source, rather than the viewer's display indentation.
+
+The linked view uses original command ranges, including implicit repeated commands, relative syntax and compact arc flags, so a compound path's subpaths map to their actual node indices.
 
 ## Changes in v3.0.1
 
@@ -55,7 +79,7 @@ File → Open replaces the current document, with Undo available. It accepts SVG
 
 Import accepts complete `<svg>` documents, element blocks such as `<path .../>`, and raw `M…` path data. Full SVG documents preserve viewport, definitions, styles, metadata, unknown elements and extension attributes. Added fragments become a real group and the view fits the import. Replacing with a fragment automatically frames its geometry.
 
-Code contains the full document, including editor-hidden artwork. Type changes, then **Apply source** to update the drawing. **Validate** checks XML and path syntax. **Reload source** brings in the drawing's current text; a typed draft is retained until applied or explicitly discarded. Closing and reopening Code retains the unapplied draft within the current session. Applying source is one undo step. Stable element IDs preserve associated layer state where possible. Node metadata is cleared when path geometry changes rather than silently attaching notes to different nodes.
+The linked Code tab contains the full document, including editor-hidden artwork, with clickable element/command navigation. Choose **Edit full source** to type changes, then **Apply source** to update the drawing. **Validate** checks XML and path syntax. **Reload source** brings in the drawing's current text; a typed draft is retained until applied or explicitly discarded. Closing and reopening Code retains the unapplied draft within the current session. Applying source is one undo step. Stable element IDs preserve associated layer state where possible. Node metadata is cleared when path geometry changes rather than silently attaching notes to different nodes.
 
 ### Select and transform
 
@@ -147,8 +171,8 @@ npm run build
 npm run dev
 ```
 
-Open the Local URL printed by the server. `npm run build` produces identical `SVGer.html`, root `index.html` and `dist/index.html` files. Use root `index.html` for GitHub Pages. Source consists of HTML shell, CSS, pure path geometry/cutting, generated W3C catalogue data, a standards-editor fragment, and the document/UI/command application. Paper.js is bundled at build time, including its MIT licence. No runtime CDN dependency exists.
+Open the Local URL printed by the server. `npm run build` produces identical `SVGer.html`, root `index.html` and `dist/index.html` files. Use root `index.html` for GitHub Pages. Source consists of HTML shell, CSS, pure path geometry/cutting, generated W3C catalogue data, standards-editor and linked-code fragments, and the document/UI/command application. Paper.js is bundled at build time, including its MIT licence. No runtime CDN dependency exists.
 
-60 automated tests pass, including creation actions for all 63 indexed elements, the new movement/cutting/welding/theme workflows, and previous document regressions. Tests cover path syntax, exact subdivision, reversal, nearest-point location, Boolean filled-area results, full-source preservation, source drafts, malformed-input rollback, hidden-layer regression, undo/redo, group choices, multi-node symmetry, relative resizing, source/export separation, static-export filtering, fragments, migration and keyboard context actions. Document tests run in jsdom with explicit geometry/layout stand-ins; they are not browser-rendering tests.
+75 automated tests pass, including creation actions for all 63 indexed elements, the new movement/cutting/welding/theme workflows, and previous document regressions. Tests cover path syntax, exact subdivision, reversal, nearest-point location, Boolean filled-area results, full-source preservation, source drafts, malformed-input rollback, hidden-layer regression, undo/redo, group choices, multi-node symmetry, relative resizing, source/export separation, static-export filtering, fragments, migration and keyboard context actions. Document tests run in jsdom with explicit geometry/layout stand-ins; they are not browser-rendering tests.
 
 Browser visual review, PNG rasterisation, OS clipboard/download prompts and physical multitouch gestures could not be verified in this build session. Perform the checklist in `VALIDATION.md` before treating a deployed copy as production-certified.

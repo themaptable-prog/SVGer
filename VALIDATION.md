@@ -1,8 +1,19 @@
-# Validation — SVGer 3.0.1
+# Validation — SVGer 3.0.2
 
-Automated document and geometry checks: **60 passing**. JavaScript syntax checks and standalone build passed. Paper.js is bundled locally with its MIT licence. No runtime external scripts, stylesheets, fonts or images are required for the editor itself.
+Automated document and geometry checks: **75 passing**. JavaScript syntax checks and standalone build passed. Paper.js is bundled locally with its MIT licence. No runtime external scripts, stylesheets, fonts or images are required for the editor itself.
 
 The document suite executes the actual application code against DOM events in jsdom. Its SVG coordinate/layout functions are stand-ins, so these tests establish state/transaction behavior, not browser paint fidelity or device usability. The Boolean tests execute the bundled Paper.js geometry engine without a browser canvas.
+
+## v3.0.2 checks
+
+- A compound path with four subpaths: existing parent/child transforms, relative resize, rotation and repeated Move preserve the linear matrix and original path data.
+- Four separately selected paths retain their transformations after shared resize/move; undo restores the transformed state.
+- Inline CSS transform previews are updated during drag and preserved on later movement.
+- Matrix dictionaries are handled with a strict sequence/string constructor stand-in. Missing measurements abort movement without identity fallback or source mutation.
+- Non-modal Code tab, element selection, command-to-node selection, segment highlight, canvas-to-code selection, multi-node selection, original implicit/compact syntax mapping and nested text-span navigation.
+- Source scroll requests target the selected command; Follow selection can be disabled. Closing segments highlight both seam anchors; Escape clears linked highlights.
+
+The new matrix tests exercise the actual application against DOM/SVG stand-ins. They are not proof of browser-specific CTM, CSS transform-origin or rendered layout fidelity. Physical device/browser verification remains outstanding.
 
 ## v3.0.1 checks
 

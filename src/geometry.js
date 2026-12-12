@@ -4,21 +4,21 @@
 const copy=x=>JSON.parse(JSON.stringify(x));
 const n=x=>{if(!Number.isFinite(x))throw Error('A coordinate is not finite.');return Number(x.toFixed(7));};
 const end=c=>c.v.slice(-2);
-function parse(d){
+function parse(d,withRanges=false){
  if(typeof d!=='string'||d.length>2000000)throw Error('Path data exceeds 2 MB.');
- let p=0,cmd='',x=0,y=0,sx=0,sy=0,prev='',control=null,out=[];
+ let p=0,cmd='',x=0,y=0,sx=0,sy=0,prev='',control=null,out=[],ranges=[];
  const skip=()=>{while(/[\s,]/.test(d[p]||'!'))p++;};
  const number=flag=>{skip();if(flag){const c=d[p++];if(c!=='0'&&c!=='1')throw Error('Arc flags must be 0 or 1 at '+p);return +c;}const m=d.slice(p).match(/^[-+]?(?:(?:\d+\.?\d*)|(?:\.\d+))(?:[eE][-+]?\d+)?/);if(!m)throw Error('Expected a number at character '+(p+1));p+=m[0].length;const v=+m[0];if(!Number.isFinite(v)||Math.abs(v)>1e12)throw Error('Coordinate outside supported range.');return v;};
  const count={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};
- while(true){skip();if(p>=d.length)break;if(/[a-z]/i.test(d[p]))cmd=d[p++];else if(!cmd)throw Error('Expected a path command at '+(p+1));
+ while(true){skip();if(p>=d.length)break;const rangeStart=p;if(/[a-z]/i.test(d[p]))cmd=d[p++];else if(!cmd)throw Error('Expected a path command at '+(p+1));
  let t=cmd.toUpperCase(),rel=t!==cmd;if(!(t in count))throw Error('Unknown path command '+cmd);if(!out.length&&t!=='M')throw Error('A path must start with moveto (M).');
- if(t==='Z'){out.push({t:'Z',v:[]});x=sx;y=sy;prev='Z';control=null;cmd='';continue;}
+ if(t==='Z'){if(withRanges)ranges.push({start:rangeStart,end:p,index:out.length});out.push({t:'Z',v:[]});x=sx;y=sy;prev='Z';control=null;cmd='';continue;}
  let v=Array.from({length:count[t]},(_,i)=>number(t==='A'&&(i===3||i===4))),type=t;
  if(t==='H'){type='L';v=[v[0]+(rel?x:0),y];}else if(t==='V'){type='L';v=[x,v[0]+(rel?y:0)];}else if(t==='A'){if(v[0]<0||v[1]<0)throw Error('Arc radii cannot be negative.');v[5]+=rel?x:0;v[6]+=rel?y:0;}else for(let i=0;i<v.length;i+=2){v[i]+=rel?x:0;v[i+1]+=rel?y:0;}
  if(t==='S'){type='C';v=[...(prev==='C'&&control?[2*x-control[0],2*y-control[1]]:[x,y]),...v];}
  if(t==='T'){type='Q';v=[...(prev==='Q'&&control?[2*x-control[0],2*y-control[1]]:[x,y]),...v];}
- if(type==='M'){sx=v[0];sy=v[1];} [x,y]=v.slice(-2);control=type==='C'?v.slice(2,4):type==='Q'?v.slice(0,2):null;prev=type;out.push({t:type,v});if(t==='M')cmd=rel?'l':'L';if(out.length>100000)throw Error('Too many path commands.');
- }return out;
+ if(type==='M'){sx=v[0];sy=v[1];} [x,y]=v.slice(-2);control=type==='C'?v.slice(2,4):type==='Q'?v.slice(0,2):null;prev=type;if(withRanges)ranges.push({start:rangeStart,end:p,index:out.length});out.push({t:type,v});if(t==='M')cmd=rel?'l':'L';if(out.length>100000)throw Error('Too many path commands.');
+ }return withRanges?{commands:out,ranges}:out;
 }
 const stringify=cs=>cs.map(c=>c.t+(c.v.length?c.v.map(n).join(' '):'')).join(' ');
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -49,6 +49,6 @@ function cutPath(cs,line){if(line.length<2)return {commands:copy(cs),cuts:0,piec
  }return {commands:result,cuts:cutCount,pieces:pieceCount};
 }
 
-const api={cutPath,intersections,polynomialRoots,parse,stringify,end,starts,split,at,cubic,reverse,subpaths,closest,transform,copy,n,arcInfo};
+const api={parseDetailed:d=>parse(d,true),cutPath,intersections,polynomialRoots,parse,stringify,end,starts,split,at,cubic,reverse,subpaths,closest,transform,copy,n,arcInfo};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.SVGGeometry=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
