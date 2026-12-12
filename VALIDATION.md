@@ -1,8 +1,20 @@
-# Validation — SVGer 3.0
+# Validation — SVGer 3.0.1
 
-Automated document and geometry checks: **33 passing**. JavaScript syntax checks and standalone build passed. Paper.js is bundled locally with its MIT licence. No runtime external scripts, stylesheets, fonts or images are required for the editor itself.
+Automated document and geometry checks: **60 passing**. JavaScript syntax checks and standalone build passed. Paper.js is bundled locally with its MIT licence. No runtime external scripts, stylesheets, fonts or images are required for the editor itself.
 
 The document suite executes the actual application code against DOM events in jsdom. Its SVG coordinate/layout functions are stand-ins, so these tests establish state/transaction behavior, not browser paint fidelity or device usability. The Boolean tests execute the bundled Paper.js geometry engine without a browser canvas.
+
+## v3.0.1 checks
+
+- One shape flyout with native circle/polygon/polyline geometry and persistent active shape.
+- Dark default, View-menu Light/Dark switching and saved preferences.
+- Individual child hit-testing; explicit group mode; Move selected with protected siblings/parent and selected-node movement.
+- Exact line/cubic/quadratic/arc outline subdivision; multiple crossings; finite cutters; vertex/seam deduplication; no empty pieces.
+- Dotted cutting path committed only on Finish/Enter; scissors undo; filled Knife pieces in a transformed parent; open-path Knife rejection without a false success message.
+- Two-endpoint midpoint Weld without an extra bridge.
+- All 63 W3C indexed element creation actions; 259 regular attribute names and 62 property entries; CSS editing; filter parent creation; scale-aware 24-unit shape creation; inspection of nested definitions.
+
+The catalogue's count/creation tests do not certify normative SVG rendering support. Browser/device QA remains pending.
 
 ## Before production deployment
 

@@ -1,6 +1,21 @@
-# SVGer 3.0
+# SVGer 3.0.1
 
 A rebuilt, browser-local SVG workspace. The ready-to-use editor is a **single offline HTML file**. Development source, geometry tests and document regression tests are included separately.
+
+
+## Changes in v3.0.1
+
+- **Shapes flyout:** one rail button; the filled black lower-right triangle expands Rectangle, Ellipse, Circle, Line, Polyline, Polygon and Star. Long-press/right-click the shape button or use its Down/Right arrow key to open the same choices.
+- **Move selected (M):** preserves the selected objects or nodes and moves them by dragging anywhere on canvas. Canvas selection defaults to individual elements. Select parent group and View → Selection target make group targeting explicit.
+- **Scissors (K):** drag a straight cutting line across selected outlines, or choose Cut options → dotted cutting path, place points and press Enter / Finish cut. Intersections subdivide lines, cubic/quadratic curves and arcs; pieces become separate path objects.
+- **Knife:** Cut options → Knife slices closed filled shapes along the full straight line through the drag points. Results remain in the original parent coordinate space. This filled-outline boolean operation approximates arcs and uses the browser's rendered paint values.
+- **Weld / splice:** select two square open endpoints in Nodes mode, then choose Path → Weld. It moves them to their shared midpoint and joins them. Bridge retains their positions and inserts a connecting segment. An outline cut and a filled-area slice have separate modes.
+- **Dark by default:** View → Theme offers Dark, Light and System. The choice persists. SVG artwork colours are preserved.
+- **W3C SVG catalogue:** View → SVG elements, attributes & properties provides all names extracted from the reviewed SVG 2 indexes: 63 elements, 259 regular attribute names and 62 properties. Every element has a creation action; properties have a CSS/presentation editor with unset/initial/inherited/rendered state, keyword suggestions and reference links; attribute entries provide direct fields. Filter primitives and other nested resources are placed into suitable parents automatically. Inspect can target any element in the document, including definitions and metadata.
+
+The catalogue covers the W3C index entries. Direct graphical editors remain partial and are labelled separately from structural/source editing and browser rendering support. This release does not claim full SVG 2 conformance or a graphical editor for every feature linked from the specification. DOM interfaces, font/layout rules and advanced animation behavior depend on browser implementation. Scripts, animation and foreign content remain isolated from the editor preview.
+
+Project format and recovery keys remain compatible with v3.0. Back up an applied project before updating; source drafts are session-only.
 
 ## Open it
 
@@ -23,7 +38,7 @@ The existing live site has **not** been changed by this delivery. Keep a copy of
 | Area | Purpose |
 |---|---|
 | Top menus | File, Edit, Object, Path, View, Help |
-| Left rail | Select, Nodes, Pen, Freehand, Rectangle, Ellipse, Line, Polygon, Star, Text, Eyedropper, Hand, Zoom, touch Multi-select |
+| Left rail | Select, Move selected, Nodes, Pen, Freehand, Shapes flyout, Cut, Text, Eyedropper, Hand, Zoom, touch Multi-select |
 | Context bar | Commands for the current object/node selection; More opens contextual actions |
 | Canvas | Artwork, selection box, tangent handles, endpoints and snapping guides |
 | Right inspector | Properties, actual SVG hierarchy, attributes and full source |
@@ -56,7 +71,7 @@ Code contains the full document, including editor-hidden artwork. Type changes, 
 
 ### Draw and edit paths
 
-Pen: click corners, drag tangent handles, click the first point to close, Enter to finish. Freehand creates a sampled polyline. Polygon and Star create a six-sided polygon and a five-point star respectively; their resulting path remains editable. They do not currently expose a procedural side-count inspector.
+Pen: click corners, drag tangent handles, click the first point to close, Enter to finish. Freehand creates a sampled polyline. Polygon and Star create a six-sided polygon and a five-point star respectively as polygon elements; Convert to path enables node editing. They do not currently expose a procedural side-count inspector.
 
 In Nodes mode:
 
@@ -87,7 +102,7 @@ Properties provides fill/stroke paint strings and colour pickers, none, opacity,
 
 Resources lists gradients, gradient stops, filters, patterns, masks, clips, symbols and styles from definitions. Select a resource to inspect its attributes. Create a two-stop linear gradient, create a clip/mask from the topmost selected shape, release clipping/masking, and create a reusable symbol from an object. Advanced resource structure is edited in Code.
 
-Inspect displays every existing attribute and offers a broad common/element-specific catalogue of unset fields. It distinguishes explicit, unset, empty and rendered values. Data/extensions and nonstandard names are identified. ARIA accessibility fields are labelled separately. Existing attributes are never discarded just because they are absent from the catalogue. The catalogue is not a complete SVG standards conformance database: advanced SVG, animation and filter structures can always be inspected/edited in full source.
+Inspect displays every existing attribute and offers a broad common/element-specific catalogue of unset fields. It distinguishes explicit, unset, empty and rendered values. Data/extensions and nonstandard names are identified. ARIA accessibility fields are labelled separately. Existing attributes are never discarded just because they are absent from the catalogue. The indexed catalogue is not a complete SVG standards conformance validator: advanced SVG, animation and filter structures can always be inspected/edited in full source.
 
 ### Save and export
 
@@ -132,8 +147,8 @@ npm run build
 npm run dev
 ```
 
-Open the Local URL printed by the server. `npm run build` produces identical `SVGer.html` and `dist/index.html` files. Copy `dist/index.html` to the repository root `index.html` for GitHub Pages. Source consists of HTML shell, CSS, pure path geometry, and the document/UI/command application. Paper.js is bundled at build time, including its MIT licence. No runtime CDN dependency exists.
+Open the Local URL printed by the server. `npm run build` produces identical `SVGer.html`, root `index.html` and `dist/index.html` files. Use root `index.html` for GitHub Pages. Source consists of HTML shell, CSS, pure path geometry/cutting, generated W3C catalogue data, a standards-editor fragment, and the document/UI/command application. Paper.js is bundled at build time, including its MIT licence. No runtime CDN dependency exists.
 
-Tests cover path syntax, exact subdivision, reversal, nearest-point location, Boolean filled-area results, full-source preservation, source drafts, malformed-input rollback, hidden-layer regression, undo/redo, group choices, multi-node symmetry, relative resizing, source/export separation, static-export filtering, fragments, migration and keyboard context actions. Document tests run in jsdom with explicit geometry/layout stand-ins; they are not browser-rendering tests.
+60 automated tests pass, including creation actions for all 63 indexed elements, the new movement/cutting/welding/theme workflows, and previous document regressions. Tests cover path syntax, exact subdivision, reversal, nearest-point location, Boolean filled-area results, full-source preservation, source drafts, malformed-input rollback, hidden-layer regression, undo/redo, group choices, multi-node symmetry, relative resizing, source/export separation, static-export filtering, fragments, migration and keyboard context actions. Document tests run in jsdom with explicit geometry/layout stand-ins; they are not browser-rendering tests.
 
 Browser visual review, PNG rasterisation, OS clipboard/download prompts and physical multitouch gestures could not be verified in this build session. Perform the checklist in `VALIDATION.md` before treating a deployed copy as production-certified.
